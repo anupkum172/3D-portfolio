@@ -45,7 +45,8 @@ resizeCanvas();
 drawStars();
 addEventListener('resize', resizeCanvas);
 
-// Scroll-driven video playback. Video currentTime is mapped to scroll progress inside each section.
+// Scroll-driven video playback. The mapping is inverted so scrolling down moves
+// each video backward, while scrolling up moves it forward.
 const videoSections = [...document.querySelectorAll('.video-section')];
 const videos = [...document.querySelectorAll('.bg-video')];
 
@@ -54,7 +55,7 @@ videos.forEach(video => {
   video.muted = true;
   video.playsInline = true;
   video.addEventListener('loadedmetadata', () => {
-    video.currentTime = 0.01;
+    video.currentTime = Math.max(video.duration - 0.08, 0.01);
   });
 });
 
@@ -67,7 +68,8 @@ function updateScrollVideos(){
     const rect = section.getBoundingClientRect();
     const total = rect.height + vh;
     const progress = Math.min(1, Math.max(0, (vh - rect.top) / total));
-    const targetTime = progress * Math.max(video.duration - 0.08, 0);
+    const reverseProgress = 1 - progress;
+    const targetTime = reverseProgress * Math.max(video.duration - 0.08, 0);
     if (Math.abs(video.currentTime - targetTime) > .06) video.currentTime = targetTime;
   });
   ticking = false;
